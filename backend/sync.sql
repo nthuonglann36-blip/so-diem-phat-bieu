@@ -55,5 +55,8 @@ end;
 $$;
 revoke all on function public.score_sync_read() from public, anon, authenticated;
 revoke all on function public.score_sync_commit(bigint, uuid, jsonb) from public, anon, authenticated;
+grant usage on schema public to authenticated;
 grant execute on function public.score_sync_read() to authenticated;
 grant execute on function public.score_sync_commit(bigint, uuid, jsonb) to authenticated;
+
+notify pgrst, 'reload schema';

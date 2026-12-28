@@ -12,6 +12,12 @@ let session=null,busy=false,timer,delay=0,lastStatus="",authBusy=false;
 try{const s=JSON.parse(localStorage.getItem(AUTH)||"null");if(s?.project===project&&s.key&&s.owner&&s.refresh)session=s}catch{}
 function setStatus(msg,kind="muted"){
  lastStatus=msg;
+ const top=document.querySelector("#cloudTop");
+ if(top){
+  top.dataset.kind=kind;
+  top.textContent=!session?"Đồng bộ thiết bị":!navigator.onLine?"Offline · đã lưu":kind==="ok"?"✓ Đã đồng bộ":kind==="pending"?"↻ Đang chờ đồng bộ":"↻ Đồng bộ thiết bị";
+  top.title=msg;
+ }
  for(const el of document.querySelectorAll("[data-sync-status]")){el.textContent=msg;el.dataset.kind=kind}
 }
 function statusText(){
@@ -143,7 +149,7 @@ document.addEventListener("submit",async e=>{
  setStatus("Đang kết nối…","pending");
  try{
   if(e.submitter?.value==="signup"){
-   const data=await request("/auth/v1/signup",{body:{email,password}});
+   const data=await request("/auth/v1/signup?redirect_to="+encodeURIComponent("https://nthuonglann36-blip.github.io/so-diem-phat-bieu/"),{body:{email,password}});
    if(!data?.access_token){setStatus("Hãy mở email xác nhận tài khoản, rồi quay lại đăng nhập.","ok");return}
   }
   const a=readAuth(await request("/auth/v1/token?grant_type=password",{body:{email,password}}));
@@ -169,7 +175,7 @@ document.addEventListener("click",e=>{
  if(action==="logout"){
   if(busy||authBusy){toast("Đợi đồng bộ hiện tại hoàn tất trước khi ngắt.");return}
   if(!confirm("Ngắt đồng bộ trên máy này? Danh sách và điểm vẫn được giữ trên máy."))return;
-  clearTimeout(timer);authSave(null);lastStatus="";render();toast("Đã ngắt đồng bộ");
+  clearTimeout(timer);authSave(null);lastStatus="";render();setStatus("Chưa đăng nhập đồng bộ");toast("Đã ngắt đồng bộ");
  }
 });
 window.addEventListener("online",()=>schedule(0));
@@ -178,5 +184,6 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 window.addEventListener("focus",()=>schedule(0));
 window.ScoreCloud={panel,notifySaved,statusText};
 render();
+setStatus(statusText(),session&&!navigator.onLine?"pending":"muted");
 if(session)schedule(0);
 })();
