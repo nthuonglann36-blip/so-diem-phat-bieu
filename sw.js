@@ -1,10 +1,10 @@
 const CACHE_PREFIX = "so-diem-v1-" + self.registration.scope + "-";
-const CACHE = CACHE_PREFIX + "20261228-01";
+const CACHE = CACHE_PREFIX + "20261228-02";
 const BASE = new URL("./", self.location.href);
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"].map(path => new URL(path, BASE).href);
 
 self.addEventListener("install", event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url, {cache: "reload"})))).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
