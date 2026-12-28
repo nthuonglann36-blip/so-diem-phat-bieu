@@ -1,7 +1,7 @@
 const CACHE_PREFIX = "so-diem-v1-" + self.registration.scope + "-";
-const CACHE = CACHE_PREFIX + "20261228-02";
+const CACHE = CACHE_PREFIX + "20261228-03";
 const BASE = new URL("./", self.location.href);
-const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"].map(path => new URL(path, BASE).href);
+const ASSETS = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./sync-core.js", "./sync-config.js", "./sync-client.js"].map(path => new URL(path, BASE).href);
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS.map(url => new Request(url, {cache: "reload"})))).then(() => self.skipWaiting()));

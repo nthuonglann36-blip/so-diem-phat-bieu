@@ -1,0 +1,26 @@
+const assert=require("node:assert/strict");
+globalThis.crypto=require("node:crypto").webcrypto;
+const S=require("./sync-core.js");
+const roster={classes:[{id:"10A",name:"10A",students:[{id:"1",name:"HS mẫu"},{id:"2",name:"HS thử"}]}],lessons:{"10A":[{id:"l1",name:"Lesson 1",date:"2026-12-28",closed:false,scores:{"1":2}}]},target:10};
+const base=S.snapshot(roster);
+const changed=(n,m)=>{let d=S.clone(base);d.lessons["10A"][0].scores={"1":n,"2":m};return S.snapshot(d)};
+const point=x=>x.lessons["10A"][0].scores["1"]||0;
+assert.equal(point(S.merge(base,changed(3,0),changed(4,0))),5);
+assert.equal(point(S.merge(base,changed(1,0),changed(3,0))),2);
+assert.equal(point(S.merge(base,changed(0,0),changed(0,0))),0);
+assert.equal(point(S.merge(null,changed(3,0),changed(4,0))),4);
+assert.equal(point(S.merge(null,changed(3,0),S.empty())),3);
+assert.equal(point(S.merge(base,base,changed(8,1))),8);
+assert.equal(point(S.merge(base,changed(8,1),base)),8);
+let d=S.clone(base);d.lessons["10A"].push({id:"l2",name:"Lesson 2",date:"2026-12-29",closed:false,scores:{"2":1}});
+assert.equal(S.merge(base,d,changed(3,1)).lessons["10A"].length,2);
+let other=S.clone(base);other.classes.push({id:"10B",name:"10B",students:[{id:"1",name:"HS mới"}]});other.lessons["10B"]=[];
+assert.equal(S.merge(base,d,other).classes.length,2);
+let demo=S.clone(base);demo.classes.push({id:"demo",name:"Mẫu",students:[{id:"1",name:"Mẫu"}]});assert.equal(S.snapshot(demo).classes.length,1);
+(async()=>{
+ const key=await S.derive("mã bảo mật thử nghiệm","https://test.supabase.co","user-1");
+ const blob=await S.encrypt(base,key,"user-1");assert.deepEqual(await S.decrypt(blob,key,"user-1"),base);
+ assert(!JSON.stringify(blob).includes("HS mẫu"));
+ await assert.rejects(()=>S.decrypt(blob,key,"user-2"));
+ console.log("14 merge and encryption checks passed");
+})().catch(e=>{console.error(e);process.exit(1)});
